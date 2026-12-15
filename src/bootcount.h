@@ -14,7 +14,8 @@ struct bootcount {
   bool     give_up;
 };
 
-/* Counts this start from the word the last one kept; a word it did not write is a first start. */
+/* Counts this start from the word the last one kept; a word it did not write is a first start.
+ * Giving up clears the count. */
 struct bootcount bootcount_next(uint32_t kept);
 
 #endif

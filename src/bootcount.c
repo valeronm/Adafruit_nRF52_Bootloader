@@ -11,8 +11,10 @@ _Static_assert((BOOTCOUNT_CLEARED & MARK_MASK) != MARK, "a cleared word carries 
 struct bootcount bootcount_next(uint32_t kept) {
   uint32_t starts = (kept & MARK_MASK) == MARK ? (kept & COUNT_MASK) + 1u : 1u;
 
+  bool give_up = starts >= BOOTCOUNT_LIMIT;
+
   return (struct bootcount){
-    .kept    = MARK | starts,
-    .give_up = starts >= BOOTCOUNT_LIMIT,
+    .kept    = give_up ? BOOTCOUNT_CLEARED : MARK | starts,
+    .give_up = give_up,
   };
 }

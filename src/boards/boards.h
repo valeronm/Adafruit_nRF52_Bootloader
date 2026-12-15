@@ -106,6 +106,9 @@ bool is_ota(void);
 
 void wdt_feed(void);
 
+// Starts the watchdog the app must feed, unless one already runs.
+void wdt_start_for_app(void);
+
 //--------------------------------------------------------------------+
 // Display
 //--------------------------------------------------------------------+

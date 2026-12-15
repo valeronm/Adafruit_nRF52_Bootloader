@@ -49,6 +49,7 @@ add_executable(bootloader
   # src
   src/dfu_ble_svc.c
   src/dfu_init.c
+  src/bootcount.c
   src/flash_nrf5x.c
   src/main.c
   src/screen.c

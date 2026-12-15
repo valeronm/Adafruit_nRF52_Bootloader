@@ -23,7 +23,10 @@ MEMORY
 
   /** RAM Region for bootloader. */
   /* Avoid conflict with NOINIT for OTA bond sharing */
-  RAM (rwx) :  ORIGIN = 0x20008000, LENGTH = 0x20040000-0x20008000
+  RAM (rwx) :  ORIGIN = 0x20008000, LENGTH = 0x2003FF00-0x20008000
+
+  /* The app's failed-start count, kept through a reset. */
+  BOOT_COUNT (rwx) :  ORIGIN = 0x2003FF00, LENGTH = 0x100
 
   /* Location for double reset detection, no init */
   DBL_RESET (rwx) :  ORIGIN = 0x20007F7C, LENGTH = 0x04
@@ -81,6 +84,11 @@ SECTIONS
   {
 
   } > DBL_RESET
+
+  .boot_count(NOLOAD) :
+  {
+    KEEP(*(.boot_count))
+  } > BOOT_COUNT
 
   /* No init RAM section in bootloader. Used for bond information exchange. */
   .noinit(NOLOAD) :

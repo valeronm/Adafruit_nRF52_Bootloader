@@ -60,6 +60,16 @@ void wdt_feed(void) {
   }
 }
 
+// A running watchdog cannot be reconfigured, so these settings match the ones SpareDongle's
+// firmware uses to start it.
+void wdt_start_for_app(void) {
+  if (nrf_wdt_started(NRF_WDT)) return;
+  NRF_WDT->CONFIG = (WDT_CONFIG_SLEEP_Run << WDT_CONFIG_SLEEP_Pos) | (WDT_CONFIG_HALT_Pause << WDT_CONFIG_HALT_Pos);
+  NRF_WDT->CRV = 3000u * 32768u / 1000u;
+  NRF_WDT->RREN = WDT_RREN_RR0_Msk;
+  NRF_WDT->TASKS_START = 1;
+}
+
 #if defined(BUTTON_DFU) || defined(BUTTON_DFU_OTA)
 void button_init(uint32_t pin) {
   if (BUTTON_PULL == NRF_GPIO_PIN_PULLDOWN) {

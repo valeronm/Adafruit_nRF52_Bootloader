@@ -59,6 +59,7 @@
 #include "nrf_error.h"
 
 #include "boards.h"
+#include "bootcount.h"
 
 #include "pstorage_platform.h"
 #include "nrf_mbr.h"
@@ -130,6 +131,9 @@ extern void tusb_hal_nrf_power_event(uint32_t event);
 //
 //--------------------------------------------------------------------+
 uint32_t* dbl_reset_mem = ((uint32_t*) DFU_DBL_RESET_MEM);
+#if defined(NRF52840_XXAA)
+__attribute__((section(".boot_count"))) static volatile uint32_t boot_count;
+#endif
 
 // true if ble, false if serial
 bool _ota_dfu = false;
@@ -224,6 +228,9 @@ int main(void) {
 
     // start application
     PRINTF("Starting app...\r\n");
+#if defined(NRF52840_XXAA)
+    wdt_start_for_app();
+#endif
     bootloader_app_start();
   }
 
@@ -285,6 +292,17 @@ static void check_dfu_mode(void) {
   if (!just_start_app && APP_ASKS_FOR_SINGLE_TAP_RESET()) {
     dfu_start = 1;
   }
+
+#if defined(NRF52840_XXAA)
+  // An app that crashes or hangs before clearing the count for BOOTCOUNT_LIMIT starts in a row stays in DFU.
+  if (dfu_start || !valid_app) {
+    boot_count = BOOTCOUNT_CLEARED;
+  } else {
+    struct bootcount const count = bootcount_next(boot_count);
+    dfu_start  = count.give_up;
+    boot_count = count.kept;
+  }
+#endif
 
 #ifdef DEFAULT_TO_OTA_DFU
   // Default to OTA DFU mode, instead of Serial DFU mode, if there is no app present, 

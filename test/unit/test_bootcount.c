@@ -37,9 +37,20 @@ static void a_word_counted_by_nothing_else_is_a_first_start(void) {
   }
 }
 
+static void giving_up_clears_the_count(void) {
+  uint32_t         kept = BOOTCOUNT_CLEARED;
+  struct bootcount b;
+  do {
+    b    = bootcount_next(kept);
+    kept = b.kept;
+  } while (!b.give_up);
+  CHECK(b.kept == BOOTCOUNT_CLEARED);
+}
+
 int main(void) {
   the_limits_start_gives_up();
   a_word_counted_by_nothing_else_is_a_first_start();
+  giving_up_clears_the_count();
   if (failures) {
     printf("%d failed\n", failures);
   }
