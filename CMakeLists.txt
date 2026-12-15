@@ -336,7 +336,16 @@ else()
   set(RELEASE_VERSION_MINOR 0)
   set(RELEASE_VERSION_PATCH 0)
 endif()
-math(EXPR MK_BOOTLOADER_VERSION "((${RELEASE_VERSION_MAJOR} << 16) | (${RELEASE_VERSION_MINOR} << 8) | ${RELEASE_VERSION_PATCH})")
+# Stock builds leave the top byte 0; a tag like 0.11.0-spare.1 puts its SpareDongle revision there.
+if(GIT_VERSION MATCHES "^v?[0-9]+\\.[0-9]+\\.[0-9]+-spare\\.([0-9]+)")
+  set(SPARE_REVISION ${CMAKE_MATCH_1})
+else()
+  set(SPARE_REVISION 0)
+endif()
+if(SPARE_REVISION GREATER 255)
+  message(FATAL_ERROR "SpareDongle revision ${SPARE_REVISION} does not fit in a byte")
+endif()
+math(EXPR MK_BOOTLOADER_VERSION "((${SPARE_REVISION} << 24) | (${RELEASE_VERSION_MAJOR} << 16) | (${RELEASE_VERSION_MINOR} << 8) | ${RELEASE_VERSION_PATCH})" OUTPUT_FORMAT HEXADECIMAL)
 
 cmake_print_variables(GIT_VERSION MK_BOOTLOADER_VERSION)
 
