@@ -8,6 +8,9 @@ set(STAGING_START 0x80000)
 set(SETTINGS_PAGE 0xFF000)
 set(RESCUE_START 0x26000)
 set(RELOCATOR_START 0xC0000)
+# Nordic's bootloader write-locks its own flash while the installer runs.
+set(NORDIC_BOOTLOADER_START 0xE0000)
+math(EXPR RELOCATOR_LENGTH "${NORDIC_BOOTLOADER_START} - ${RELOCATOR_START}" OUTPUT_FORMAT HEXADECIMAL)
 
 # payload(<name> <hex> <outdir> <start> [END <end>] [IGNORE_BELOW <addr>] [UICR <nrffw0> <nrffw1>])
 function(payload name hex outdir start)
@@ -61,12 +64,24 @@ payload(fork ${BL_HEX} ${FORK_PAYLOAD_DIR} ${FORK_START} END ${MBR_PARAMS} UICR 
 add_custom_target(fork_payload DEPENDS ${FORK_PAYLOAD_DIR}/payload_fork.h)
 add_dependencies(fork_payload bootloader)
 
+set(SD_PAYLOAD_DIR ${CMAKE_CURRENT_BINARY_DIR}/payloads_sd)
+payload(sd ${SD_HEX} ${SD_PAYLOAD_DIR} ${SD_START} END ${SD_END} IGNORE_BELOW ${SD_START})
+add_custom_target(sd_payload DEPENDS ${SD_PAYLOAD_DIR}/payload_sd.h)
+
 function(installer_set suffix stepping)
   set(dir ${CMAKE_CURRENT_BINARY_DIR}/payloads${suffix})
   installer_program(rescue${suffix} ${RESCUE_START} 0x1000 ${stepping}
     SOURCES ${INSTALLER_DIR}/rescue.c ${INSTALLER_DIR}/finish.c
     INCLUDES ${FORK_PAYLOAD_DIR})
   add_dependencies(rescue${suffix} fork_payload)
+
+  payload(rescue ${CMAKE_CURRENT_BINARY_DIR}/rescue${suffix}.hex ${dir} ${RESCUE_START})
+
+  installer_program(relocator${suffix} ${RELOCATOR_START} ${RELOCATOR_LENGTH} ${stepping}
+    SOURCES ${INSTALLER_DIR}/relocator.c ${INSTALLER_DIR}/finish.c
+            ${FORK_PAYLOAD_DIR}/payload_fork.S ${dir}/payload_rescue.S
+    INCLUDES ${dir} ${FORK_PAYLOAD_DIR} ${SD_PAYLOAD_DIR})
+  add_dependencies(relocator${suffix} rescue${suffix} fork_payload sd_payload)
 endfunction()
 
 installer_set("" 0)
