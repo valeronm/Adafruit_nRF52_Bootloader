@@ -1,0 +1,41 @@
+/* RAM skips the MBR's first page and the fork's failed-start count at 0x2003FF00. */
+MEMORY
+{
+  FLASH (rx) : ORIGIN = @ORIGIN@, LENGTH = @LENGTH@
+  RAM (rwx)  : ORIGIN = 0x20001000, LENGTH = 0x3E000
+}
+
+ENTRY(reset_handler)
+
+SECTIONS
+{
+  .text :
+  {
+    KEEP(*(.vectors))
+    *(.text*)
+    *(.rodata*)
+    KEEP(*(.marker))
+    *(.ARM.exidx*)
+    . = ALIGN(4);
+  } > FLASH
+
+  .data :
+  {
+    _data_start = .;
+    *(.data*)
+    . = ALIGN(4);
+    _data_end = .;
+  } > RAM AT > FLASH
+  _data_load = LOADADDR(.data);
+
+  .bss (NOLOAD) :
+  {
+    _bss_start = .;
+    *(.bss*)
+    *(COMMON)
+    . = ALIGN(4);
+    _bss_end = .;
+  } > RAM
+
+  _stack_top = ORIGIN(RAM) + LENGTH(RAM);
+}

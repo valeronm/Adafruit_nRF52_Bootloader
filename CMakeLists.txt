@@ -469,3 +469,7 @@ add_custom_target(flash-all
 #  COMMAND ${NRFJPROG} --memwr 0xFF000 --val 0x00000001 -f nrf52
 #  #COMMAND ${NRFJPROG} --memwr 0x7F000 --val 0x00000001 -f nrf52
 #  )
+
+if (BOARD STREQUAL "holyiot_nrf52840_usb")
+  add_subdirectory(installer)
+endif ()
