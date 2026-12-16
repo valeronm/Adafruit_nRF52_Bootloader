@@ -10,6 +10,10 @@ set(RESCUE_START 0x26000)
 set(RELOCATOR_START 0xC0000)
 # Nordic's bootloader write-locks its own flash while the installer runs.
 set(NORDIC_BOOTLOADER_START 0xE0000)
+# Nordic's bootloader loads apps from here.
+set(INSTALLER_START 0x1000)
+# The installer must end below the staging area it writes.
+math(EXPR INSTALLER_LENGTH "${STAGING_START} - ${INSTALLER_START}" OUTPUT_FORMAT HEXADECIMAL)
 math(EXPR RELOCATOR_LENGTH "${NORDIC_BOOTLOADER_START} - ${RELOCATOR_START}" OUTPUT_FORMAT HEXADECIMAL)
 
 # payload(<name> <hex> <outdir> <start> [END <end>] [IGNORE_BELOW <addr>] [UICR <nrffw0> <nrffw1>])
@@ -82,6 +86,20 @@ function(installer_set suffix stepping)
             ${FORK_PAYLOAD_DIR}/payload_fork.S ${dir}/payload_rescue.S
     INCLUDES ${dir} ${FORK_PAYLOAD_DIR} ${SD_PAYLOAD_DIR})
   add_dependencies(relocator${suffix} rescue${suffix} fork_payload sd_payload)
+
+  payload(relocator ${CMAKE_CURRENT_BINARY_DIR}/relocator${suffix}.hex ${dir} ${RELOCATOR_START})
+  installer_program(installer${suffix} ${INSTALLER_START} ${INSTALLER_LENGTH} ${stepping}
+    SOURCES ${INSTALLER_DIR}/installer.c ${SD_PAYLOAD_DIR}/payload_sd.S ${dir}/payload_relocator.S
+    INCLUDES ${dir} ${SD_PAYLOAD_DIR})
+  add_dependencies(installer${suffix} relocator${suffix} sd_payload)
+
+  string(REPLACE "_" "-" name_suffix "${suffix}")
+  set(uf2 ${CMAKE_CURRENT_BINARY_DIR}/holyiot-installer${name_suffix}.uf2)
+  add_custom_command(OUTPUT ${uf2}
+    COMMAND ${Python_EXECUTABLE} ${UF2CONV_PY} -f ${UF2_FAMILY_ID_APP} -c -o ${uf2} ${CMAKE_CURRENT_BINARY_DIR}/installer${suffix}.hex
+    DEPENDS installer${suffix}
+    VERBATIM)
+  add_custom_target(installer_uf2${suffix} ALL DEPENDS ${uf2})
 endfunction()
 
 installer_set("" 0)

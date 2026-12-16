@@ -63,6 +63,9 @@ jobs:
         fi
         mkdir -p $BIN_DIR
         cp $BUILD_DIR/update-*_nosd.uf2 $BUILD_DIR/*_bootloader-*_s*.hex $BUILD_DIR/*_bootloader-*_s*.zip $BIN_DIR
+        if [ "${{ matrix.board }}" = holyiot_nrf52840_usb ]; then
+          cp $BUILD_DIR/installer/holyiot-installer*.uf2 $BIN_DIR
+        fi
 
     - uses: actions/upload-artifact@v7
       with:

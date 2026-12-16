@@ -35,6 +35,7 @@ set(SIGNED_FW_QY "" CACHE STRING "Public key Qy (comma-separated bytes)")
 
 set(UF2CONV_PY ${CMAKE_CURRENT_LIST_DIR}/lib/uf2/utils/uf2conv.py)
 set(UF2_FAMILY_ID_BOOTLOADER 0xd663823c)
+set(UF2_FAMILY_ID_APP 0xada52840)
 
 #-------------------
 # Bootloader
