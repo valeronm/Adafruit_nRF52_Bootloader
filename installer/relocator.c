@@ -7,6 +7,12 @@
 #include "payload_sd.h"
 #include "steps.h"
 
+// A fault spins until the watchdog reruns the program.
+void fault_handler(void) {
+  for (;;) {
+  }
+}
+
 static struct relocate_state read_state(void) {
   return (struct relocate_state) {
     .staged_sd = region_crc(STAGING_ADDR, PAYLOAD_SD_SIZE) == PAYLOAD_SD_CRC32,

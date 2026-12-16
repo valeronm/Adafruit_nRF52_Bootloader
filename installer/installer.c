@@ -13,6 +13,11 @@ __attribute__((noreturn)) static void give_up(void) {
   hw_fail(false);
 }
 
+// A fault that recurs on every start would otherwise rerun the installer from Nordic's bootloader forever.
+void fault_handler(void) {
+  give_up();
+}
+
 static struct board_id read_board(void) {
   return (struct board_id) {
     .mbr_crc = region_crc(0, PAGE_SIZE),

@@ -4,17 +4,15 @@
 extern uint32_t _data_start, _data_end, _data_load, _bss_start, _bss_end, _stack_top;
 
 int main(void);
+// Each program defines its own, so a missing one fails the link.
+void fault_handler(void);
 
 void reset_handler(void) {
+  // Whatever started the program may have left an interrupt enabled, and the vector table has no IRQ entries.
+  __asm volatile("cpsid i");
   memcpy(&_data_start, &_data_load, (size_t) ((uintptr_t) &_data_end - (uintptr_t) &_data_start));
   memset(&_bss_start, 0, (size_t) ((uintptr_t) &_bss_end - (uintptr_t) &_bss_start));
   main();
-  for (;;) {
-  }
-}
-
-// No interrupts are enabled; a fault spins until the watchdog reruns the program.
-static void fault_handler(void) {
   for (;;) {
   }
 }
