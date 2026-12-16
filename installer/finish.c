@@ -6,7 +6,8 @@
 #include "payload_fork.h"
 #include "steps.h"
 
-_Static_assert(PAYLOAD_FORK_NRFFW1 == MBR_PARAMS_ADDR, "the fork image's NRFFW1 differs from the one finish_uicr writes");
+_Static_assert(PAYLOAD_FORK_NRFFW1 == MBR_PARAMS_ADDR,
+               "the fork image's NRFFW1 differs from the one finish_uicr writes");
 
 // The fork's DFU_MAGIC_UF2_RESET: the fork waits in DFU instead of starting the rescue program as an app.
 #define FORK_UF2_DFU 0x57u
