@@ -27,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        board: [ promicro_nrf52840, supermini_nrf52840 ]
+        board: [ promicro_nrf52840, supermini_nrf52840, holyiot_nrf52840_usb ]
     steps:
     - name: Checkout Code
       uses: actions/checkout@v7
