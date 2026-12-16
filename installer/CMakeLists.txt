@@ -103,4 +103,7 @@ function(installer_set suffix stepping)
 endfunction()
 
 installer_set("" 0)
-installer_set(_stepping 1)
+option(INSTALLER_STEPPING "Also build the installer that stops after every step" OFF)
+if (INSTALLER_STEPPING)
+  installer_set(_stepping 1)
+endif ()
