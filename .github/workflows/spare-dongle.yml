@@ -22,6 +22,11 @@ jobs:
         cc -std=c11 -Wall -Wextra -Werror -I src -o test_bootcount test/unit/test_bootcount.c src/bootcount.c
         ./test_bootcount
 
+    - name: Installer steps
+      run: |
+        cc -std=c11 -Wall -Wextra -Werror -I installer -o test_installer test/unit/test_installer.c installer/crc32.c installer/steps.c
+        ./test_installer
+
   build:
     runs-on: ubuntu-latest
     strategy:
