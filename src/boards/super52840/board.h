@@ -22,8 +22,8 @@
  * THE SOFTWARE.
  */
 
-#ifndef _SUPERMINI_NRF52840_H
-#define _SUPERMINI_NRF52840_H
+#ifndef _SUPER52840_H
+#define _SUPER52840_H
 
 #define UICR_REGOUT0_VALUE UICR_REGOUT0_VOUT_3V3
 
@@ -43,7 +43,7 @@
 // BLE OTA
 //--------------------------------------------------------------------+
 #define BLEDIS_MANUFACTURER "SpareDongle"
-#define BLEDIS_MODEL        "SuperMini nRF52840"
+#define BLEDIS_MODEL        "Super52840"
 
 //--------------------------------------------------------------------+
 // USB
@@ -52,9 +52,9 @@
 #define USB_DESC_UF2_PID      0x00B3
 #define USB_DESC_CDC_ONLY_PID 0x00B3
 
-#define UF2_PRODUCT_NAME      "SuperMini nRF52840"
-#define UF2_VOLUME_LABEL      "SUPERMINI"
-#define UF2_BOARD_ID          "nRF52840-supermini"
+#define UF2_PRODUCT_NAME      "Super52840"
+#define UF2_VOLUME_LABEL      "SUPER52840"
+#define UF2_BOARD_ID          "nRF52840-super52840"
 #define UF2_INDEX_URL         "https://github.com/valeronm/spare-dongle"
 
-#endif // _SUPERMINI_NRF52840_H
+#endif // _SUPER52840_H
